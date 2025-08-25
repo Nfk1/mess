@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Простой мессенджер на Firebase</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; }
+  #chat { height: 400px; border: 1px solid #ccc; overflow-y: auto; padding: 10px; background: #fafafa; margin-bottom: 15px; }
+  .message { margin: 5px 0; padding: 8px 12px; border-radius: 5px; max-width: 80%; word-wrap: break-word; background: #f1f0f0; }
+  #messageInput { width: 80%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+  #sendBtn { padding: 10px 20px; font-size: 16px; border: none; background-color: #4caf50; color: white; cursor: pointer; border-radius: 4px; }
+  #sendBtn:hover { background-color: #45a049; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<h2>Пидор мессенджер</h2>
+
+<div id="chat"></div>
+
+<input type="text" id="messageInput" placeholder="Введите сообщение" />
+<button id="sendBtn">Отправить</button>
+
+<script>
+const firebaseConfig = {
+
+  apiKey: "AIzaSyC0AIM3gyJjCDCmloE0yxa6huEHaZTYtL4",
+
+  authDomain: "mess-3f931.firebaseapp.com",
+
+  databaseURL: "https://mess-3f931-default-rtdb.firebaseio.com",
+
+  projectId: "mess-3f931",
+
+  storageBucket: "mess-3f931.firebasestorage.app",
+
+  messagingSenderId: "102842967205",
+
+  appId: "1:102842967205:web:eafa86a55708805323d94c",
+
+  measurementId: "G-FXPZGW3X9T"
+
+};
+
+  // Инициализация Firebase
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const chat = document.getElementById('chat');
+  const input = document.getElementById('messageInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  // Добавить сообщение в чат
+  function addMessage(text) {
+    const div = document.createElement('div');
+    div.className = 'message';
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight; // прокрутка вниз
+  }
+
+  // Отправка сообщения
+  sendBtn.addEventListener('click', () => {
+    const text = input.value.trim();
+    if (!text) return;
+    db.ref('messages').push().set({ text: text, timestamp: Date.now() });
+    input.value = '';
+  });
+
+  // Отображение новых сообщений
+  db.ref('messages').orderByChild('timestamp').limitToLast(100).on('child_added', snapshot => {
+    const message = snapshot.val().text;
+    addMessage(message);
+  });
+
+  // Отправка сообщения по Enter
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendBtn.click();
+  });
+</script>
+
+</body>
+</html>
